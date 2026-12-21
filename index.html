@@ -452,46 +452,48 @@ function buildSummary(){
   var W=1080,P=48,F='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
   var full=LINES.filter(function(l){return l.every(isDone);}),inLine={};full.forEach(function(l){l.forEach(function(i){inLine[i]=1;});});
   var n=0;TASKS.forEach(function(t,i){if(t.c!=="F"&&state.done[i])n++;});
-  // every photo the player added, in grid order, each with its label
   var items=[];
-  TASKS.forEach(function(t,i){if(isNum(i)&&state.counts[i])items.push({num:state.counts[i],label:t.t,c:t.c,done:true});});
-  TASKS.forEach(function(t,i){var sl=slotsOf(i);if(!sl)return;sl.forEach(function(x){var ph=rawPhoto(i,x.k);if(ph)items.push({src:ph,label:(sl.length>1?t.t+" · "+x.label:t.t)+(hasText(i)&&state.texts[i]?" · "+state.texts[i].trim():""),c:t.c,done:!!state.done[i]});});});
-  var g=10,T=Math.floor((620-4*g)/5),gx=P,gy=290;            // compact status grid
-  var C=3,PG=18,PW=Math.floor((W-2*P-(C-1)*PG)/C),LH=46,rowH=PW+LH+PG;
-  var py=gy+5*T+4*g+70,rows=Math.ceil(items.length/C),H=py+(items.length?54+rows*rowH:60)+40;
-  var cv=document.createElement("canvas");cv.width=W;cv.height=H;var ctx=cv.getContext("2d");
-  ctx.fillStyle="#FBF8F1";ctx.fillRect(0,0,W,H);
-  ctx.fillStyle="#A3201B";ctx.font="700 24px "+F;ctx.fillText("FLOWER DOME BINGO · FLOTECH CHRISTMAS 2026",P,P+22);
-  ctx.fillStyle="#1D5B3C";ctx.font="800 64px "+F;ctx.fillText(state.name||"(no name)",P,P+100);
-  ctx.fillStyle="#333";ctx.font="600 30px "+F;
-  var when=state.winAt?"3 lines at "+new Date(state.winAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):"Not at 3 lines yet";
-  ctx.fillText(full.length+" line"+(full.length===1?"":"s")+" · "+n+"/24 squares · "+when,P,P+150);
-  ctx.fillStyle="#777";ctx.font="400 24px "+F;ctx.fillText("Sent "+new Date().toLocaleString([], {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}),P,P+190);
-  // status grid (no photos, just colour + tick + gold for completed lines)
   TASKS.forEach(function(t,i){
-    var x=gx+(i%5)*(T+g),y=gy+Math.floor(i/5)*(T+g),c=COL[t.c]||COL.Y;
-    if(inLine[i]){ctx.fillStyle="#E2B34A";rr(ctx,x-5,y-5,T+10,T+10,14);ctx.fill();}
-    ctx.fillStyle=c[0];rr(ctx,x,y,T,T,11);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=c[1];rr(ctx,x,y,T,T,11);ctx.stroke();
-    if(t.c==="F"){ctx.fillStyle="#fff";ctx.font="800 24px "+F;ctx.textAlign="center";ctx.fillText("FREE",x+T/2,y+T/2+9);ctx.textAlign="left";return;}
-    if(state.done[i]){ctx.fillStyle="#1D5B3C";ctx.beginPath();ctx.arc(x+T/2,y+T/2,T*0.3,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=5;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(x+T/2-14,y+T/2);ctx.lineTo(x+T/2-4,y+T/2+10);ctx.lineTo(x+T/2+15,y+T/2-11);ctx.stroke();}
+    if(isNum(i)){if(state.counts[i])items.push({num:state.counts[i],label:t.t,c:t.c});return;}
+    var sl=slotsOf(i);if(!sl)return;
+    sl.forEach(function(x){var ph=rawPhoto(i,x.k);if(ph)items.push({src:ph,label:(sl.length>1?t.t+" · "+x.label:t.t)+(hasText(i)&&state.texts[i]?" · "+state.texts[i].trim():""),c:t.c});});
   });
-  // legend beside grid
-  var lx=gx+5*T+4*g+40,ly=gy+20;ctx.font="600 24px "+F;
-  var cy=ly;
-  [["#E2B34A","Gold outline = completed line"],["#1D5B3C","Tick = square done"]].forEach(function(r){ctx.fillStyle=r[0];rr(ctx,lx,cy,26,26,6);ctx.fill();ctx.fillStyle="#333";ctx.font="600 24px "+F;var ls=wrap(ctx,r[1],W-lx-P-40);ls.forEach(function(l,k){ctx.fillText(l,lx+40,cy+21+k*30);});cy+=ls.length*30+22;});
-  ctx.fillStyle="#555";ctx.font="400 22px "+F;wrap(ctx,"Photos for each square are below, labelled with the task name.",W-lx-P).forEach(function(l,k){ctx.fillText(l,lx,cy+20+k*30);});
   return Promise.all(items.map(function(it){return it.src?loadImg(it.src):Promise.resolve(null);})).then(function(imgs){
+    var g=10,T=Math.floor((620-4*g)/5),gx=Math.round((W-(5*T+4*g))/2),gy=290;
+    var C=3,PG=18,PW=Math.floor((W-2*P-(C-1)*PG)/C),LH=46;
+    var py=gy+5*T+4*g+70,top0=py+54,colY=[top0,top0,top0],place=[];
+    items.forEach(function(it,k){
+      var im=imgs[k],ih=it.num?Math.round(PW*0.8):(im?Math.round(PW*im.height/im.width):PW);
+      var c=0;for(var j=1;j<C;j++)if(colY[j]<colY[c]-1)c=j;
+      place.push({x:P+c*(PW+PG),y:colY[c],ih:ih});colY[c]+=LH+ih+PG;
+    });
+    var H=(items.length?Math.max.apply(null,colY):py+60)+40;
+    var cv=document.createElement("canvas");cv.width=W;cv.height=H;var ctx=cv.getContext("2d");
+    ctx.fillStyle="#FBF8F1";ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="#A3201B";ctx.font="700 24px "+F;ctx.fillText("FLOWER DOME BINGO · FLOTECH CHRISTMAS 2026",P,P+22);
+    ctx.fillStyle="#1D5B3C";ctx.font="800 64px "+F;ctx.fillText(state.name||"(no name)",P,P+100);
+    ctx.fillStyle="#333";ctx.font="600 30px "+F;
+    var when=state.winAt?"3 lines at "+new Date(state.winAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):"Not at 3 lines yet";
+    ctx.fillText(full.length+" line"+(full.length===1?"":"s")+" · "+n+"/24 squares · "+when,P,P+150);
+    ctx.fillStyle="#777";ctx.font="400 24px "+F;ctx.fillText("Sent "+new Date().toLocaleString([], {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}),P,P+190);
+    TASKS.forEach(function(t,i){
+      var x=gx+(i%5)*(T+g),y=gy+Math.floor(i/5)*(T+g),c=COL[t.c]||COL.Y;
+      if(inLine[i]){ctx.fillStyle="#E2B34A";rr(ctx,x-5,y-5,T+10,T+10,14);ctx.fill();}
+      ctx.fillStyle=c[0];rr(ctx,x,y,T,T,11);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=c[1];rr(ctx,x,y,T,T,11);ctx.stroke();
+      if(t.c==="F"){ctx.fillStyle="#fff";ctx.font="800 24px "+F;ctx.textAlign="center";ctx.fillText("FREE",x+T/2,y+T/2+9);ctx.textAlign="left";return;}
+      if(state.done[i]){ctx.fillStyle="#1D5B3C";ctx.beginPath();ctx.arc(x+T/2,y+T/2,T*0.3,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=5;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(x+T/2-14,y+T/2);ctx.lineTo(x+T/2-4,y+T/2+10);ctx.lineTo(x+T/2+15,y+T/2-11);ctx.stroke();}
+    });
     if(!items.length){ctx.fillStyle="#777";ctx.font="600 28px "+F;ctx.fillText("No photos added yet.",P,py+30);}
     else{ctx.fillStyle="#1D5B3C";ctx.font="800 34px "+F;ctx.fillText("Photos & answers",P,py+34);}
     items.forEach(function(it,k){
-      var x=P+(k%C)*(PW+PG),y=py+54+Math.floor(k/C)*rowH,c=COL[it.c]||COL.Y;
-      ctx.fillStyle=c[0];rr(ctx,x,y,PW,LH,10);ctx.fill();
+      var pl=place[k],x=pl.x,y=pl.y,ih=pl.ih,c=COL[it.c]||COL.Y;
+      ctx.fillStyle=c[0];rr(ctx,x,y,PW,LH+ih,10);ctx.fill();
       ctx.fillStyle="#16201B";ctx.font="700 22px "+F;var lab=it.label;while(ctx.measureText(lab).width>PW-20&&lab.length>3)lab=lab.slice(0,-2);if(lab!==it.label)lab=lab.replace(/\s+\S?$/,"")+"…";
       ctx.fillText(lab,x+10,y+31);
-      var iy=y+LH+4;ctx.fillStyle="#EFEAE0";rr(ctx,x,iy,PW,PW-4,10);ctx.fill();
-      if(imgs[k]){ctx.save();rr(ctx,x,iy,PW,PW-4,10);ctx.clip();cover(ctx,imgs[k],x,iy,PW,PW-4);ctx.restore();}
-      if(it.num){ctx.fillStyle=c[0];rr(ctx,x,iy,PW,PW-4,10);ctx.fill();ctx.fillStyle="#7A520B";ctx.textAlign="center";ctx.font="800 120px "+F;ctx.fillText(String(it.num),x+PW/2,iy+PW/2+30);ctx.font="700 28px "+F;ctx.fillText("found",x+PW/2,iy+PW/2+80);ctx.textAlign="left";}
-      ctx.lineWidth=3;ctx.strokeStyle=c[1];rr(ctx,x,y,PW,PW+LH,10);ctx.stroke();
+      var iy=y+LH;
+      if(imgs[k]){ctx.save();rr(ctx,x,iy,PW,ih,10);ctx.clip();ctx.drawImage(imgs[k],x,iy,PW,ih);ctx.restore();}
+      if(it.num){ctx.fillStyle="#7A520B";ctx.textAlign="center";ctx.font="800 110px "+F;ctx.fillText(String(it.num),x+PW/2,iy+ih/2+24);ctx.font="700 28px "+F;ctx.fillText("found",x+PW/2,iy+ih/2+72);ctx.textAlign="left";}
+      ctx.lineWidth=3;ctx.strokeStyle=c[1];rr(ctx,x,y,PW,LH+ih,10);ctx.stroke();
     });
     return new Promise(function(res){cv.toBlob(function(b){res(b);},"image/jpeg",0.86);});
   });
