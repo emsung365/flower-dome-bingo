@@ -132,7 +132,8 @@ label.name input{background:rgba(255,255,255,.88);border-color:rgba(255,255,255,
 .tick{z-index:2}
 .rules{background:rgba(10,28,42,.72);border:1px solid rgba(255,255,255,.22);color:#EEF2F4;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .rules h3{color:#F3D58A}
-.reset{color:#F4EFE4;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.reset{display:block;width:100%;margin:14px 0 0;background:rgba(10,28,42,.62);color:#FFF8EA;border:2px solid rgba(255,248,234,.75);border-radius:12px;font:inherit;font-size:16px;font-weight:700;text-decoration:none;padding:12px 14px;min-height:48px;cursor:pointer;text-shadow:none}
+.reset.armed{background:#FBE3DE;color:#A3201B;border-color:#C8483A}
 .shareNote{color:#F4EFE4;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 .share{box-shadow:0 6px 18px rgba(0,0,0,.3)}
 .banner{box-shadow:0 8px 24px rgba(0,0,0,.35);border:1px solid rgba(243,213,138,.5)}
@@ -184,6 +185,7 @@ h1,.banner h2,.banner .who{font-family:'Bricolage Grotesque',-apple-system,Blink
 </div>
 <button class="share" type="button" data-share id="shareMain"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share my card</button>
 <p class="shareNote" id="shareNote">Sends one picture of your card with all your photos.</p>
+<button class="reset" id="reset" type="button">Start over</button>
 <div class="rules">
 <h3>How to play</h3>
 <ul>
@@ -193,7 +195,6 @@ h1,.banner h2,.banner .who{font-family:'Bricolage Grotesque',-apple-system,Blink
 <li>Your progress and photos save on this phone only. Don't clear your browser data.</li>
 </ul>
 </div>
-<button class="reset" id="reset" type="button">Start over</button>
 </div>
 <dialog id="dlg" aria-labelledby="dTitle">
 <div class="stage"><div class="card3d" id="card3d">
@@ -482,7 +483,8 @@ function buildSummary(){
       if(inLine[i]){ctx.fillStyle="#E2B34A";rr(ctx,x-5,y-5,T+10,T+10,14);ctx.fill();}
       ctx.fillStyle=c[0];rr(ctx,x,y,T,T,11);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=c[1];rr(ctx,x,y,T,T,11);ctx.stroke();
       if(t.c==="F"){ctx.fillStyle="#fff";ctx.font="800 24px "+F;ctx.textAlign="center";ctx.fillText("FREE",x+T/2,y+T/2+9);ctx.textAlign="left";return;}
-      if(state.done[i]){ctx.fillStyle="#1D5B3C";ctx.beginPath();ctx.arc(x+T/2,y+T/2,T*0.3,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=5;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(x+T/2-14,y+T/2);ctx.lineTo(x+T/2-4,y+T/2+10);ctx.lineTo(x+T/2+15,y+T/2-11);ctx.stroke();}
+      if(state.done[i]){var nmT=(SHORT[t.t]||t.t),fs=19,ls;do{ctx.font="800 "+fs+"px "+F;ls=wrap(ctx,nmT,T-14);fs--;}while((ls.length*fs*1.15>T-12||ls.some(function(l){return ctx.measureText(l).width>T-10;}))&&fs>11);
+        ctx.fillStyle="#1D5B3C";ctx.textAlign="center";var lh=(fs+1)*1.15,y0=y+T/2-(ls.length-1)*lh/2+(fs+1)*0.36;ls.forEach(function(l,k){ctx.fillText(l,x+T/2,y0+k*lh);});ctx.textAlign="left";}
     });
     if(!items.length){ctx.fillStyle="#777";ctx.font="600 28px "+F;ctx.fillText("No photos added yet.",P,py+30);}
     else{ctx.fillStyle="#1D5B3C";ctx.font="800 34px "+F;ctx.fillText("Photos & answers",P,py+34);}
