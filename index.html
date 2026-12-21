@@ -84,7 +84,8 @@ dialog::backdrop{background:rgba(20,30,24,.55)}
 .numsave{width:100%;font:inherit;font-size:16px;font-weight:700;color:#fff;border:0;border-radius:10px;padding:12px;min-height:48px;cursor:pointer}
 .numbox.saved{border-style:solid}
 .slot small{font-size:12px;font-weight:600;opacity:.8}
-.slot.filled{border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.slot.filled{border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2);aspect-ratio:auto!important;padding:0;display:block;background:#fff;overflow:hidden;align-self:start}
+.slotimg{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain;background:#fff}
 .slot.filled svg,.slot.filled small{display:none}
 .slot.filled .cap{position:absolute;left:6px;bottom:6px;background:rgba(255,255,255,.92);border-radius:6px;padding:2px 7px;font-size:12px}
 .rule{height:1px;background:var(--ink);opacity:.3;margin:2px 0 12px}
@@ -375,8 +376,8 @@ function refreshDlg(){
     var any=false;
     sl.forEach(function(x){
       var ph=rawPhoto(cur,x.k),b=document.createElement("button");b.type="button";b.className="slot"+(ph?" filled":"");
-      if(ph){any=true;b.style.backgroundImage='url("'+ph+'")';}
-      b.innerHTML=x.icon+'<span class="cap">'+esc(x.label)+'</span><small>'+(ph?"":x.hint)+'</small>';
+      if(ph)any=true;
+      b.innerHTML=(ph?'<img class="slotimg" alt="" src="'+ph+'">':x.icon)+'<span class="cap">'+esc(x.label)+'</span><small>'+(ph?"":x.hint)+'</small>';
       b.setAttribute("aria-label",x.label+(ph?" photo added. Tap to change":" photo. Tap to add"));
       b.addEventListener("click",function(){curSlot=x.k;fileEl.value="";fileEl.click();});
       box.appendChild(b);
