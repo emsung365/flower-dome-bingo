@@ -13,6 +13,16 @@ body{margin:0;background:#FBF8F1;color:#1C1C1C;font-family:-apple-system,BlinkMa
 h1{margin:2px 0 10px;font-size:30px;line-height:1.05;color:#1D5B3C;letter-spacing:-.01em}
 label.name{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;letter-spacing:.08em;color:#4A4A4A}
 label.name input{font:inherit;font-size:17px;font-weight:600;letter-spacing:0;padding:10px 12px;border:1.5px solid #8FA596;border-radius:10px;background:#fff;color:#1C1C1C}
+.cardtag{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0;padding:9px 12px;border-radius:12px;background:rgba(10,28,42,.62);border:1.5px dashed rgba(243,213,138,.8)}
+.cardno{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:15px;color:#1D3A2B;background:#F3D58A;border-radius:999px;padding:4px 12px;letter-spacing:.02em}
+.cardno b{font-size:18px}
+.cardnote{font-size:13.5px;font-weight:700;color:#FFF8EA}
+.restore{margin:8px 0 0;font-size:13px;color:#DCE6EC}
+.restore summary{cursor:pointer;padding:6px 0;min-height:32px;text-decoration:underline}
+.restorerow{display:flex;gap:8px;margin-top:6px}
+.restorerow input{width:110px;font:inherit;font-size:16px;font-weight:700;padding:9px 10px;border-radius:10px;border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.9);color:#1C1C1C}
+.restorerow button{font:inherit;font-size:15px;font-weight:700;padding:9px 14px;border-radius:10px;border:0;background:#F3D58A;color:#1D3A2B;min-height:44px;cursor:pointer}
+.restoremsg{margin:6px 0 0;font-size:13px;font-weight:600;color:#FFF8EA}
 .stats{display:flex;gap:8px;margin:12px 0}
 .stat{flex:1;background:#fff;border:1.5px solid #CFD8D1;border-radius:10px;padding:8px 10px}
 .stat b{display:block;font-size:22px;color:#1D5B3C}
@@ -62,12 +72,16 @@ dialog::backdrop{background:rgba(20,30,24,.55)}
 .sheet h2{margin:6px 0 10px;font-size:25px;line-height:1.1;font-family:Georgia,"Times New Roman",serif;color:var(--ink)}
 .sheet p{margin:0 0 8px;font-size:15.5px;line-height:1.45}
 .sheet p.tip{font-style:italic;font-weight:600;color:var(--ink)}
-.slots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 4px}
 .slot{position:relative;aspect-ratio:1/1;border:2.5px dashed var(--ink);border-radius:12px;background-color:rgba(255,255,255,.5);background-size:cover;background-position:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer;padding:6px;min-height:44px}
-.slots.one{grid-template-columns:1fr}
+.slots.one{grid-template-columns:minmax(0,1fr)}
 .slots.one .slot{aspect-ratio:4/3}
 .diag{width:100%;display:flex;justify-content:center;pointer-events:none}
 .diag svg{width:100%;max-width:260px;height:auto;max-height:130px}
+.pickrow{margin:8px 0 2px;padding:10px;border-radius:12px;background:rgba(255,255,255,.55);border:1.5px solid var(--ink)}
+.pickq{margin:0 0 8px;font-weight:800;font-size:14px;color:var(--ink);text-align:center}
+.pickbtns{display:flex;gap:8px}
+.pickbtns button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:15px;font-weight:700;border-radius:10px;padding:11px 8px;min-height:48px;cursor:pointer}
 .textbox{display:flex;flex-direction:column;gap:6px;margin:8px 0 2px}
 .textbox label{font-weight:800;font-size:15px;color:var(--ink)}
 .textbox input{font:inherit;font-size:17px;font-weight:600;padding:11px 12px;border:2.5px dashed var(--ink);border-radius:10px;background:rgba(255,255,255,.75);color:#1F1A14}
@@ -170,6 +184,8 @@ h1,.banner h2,.banner .who{font-family:'Bricolage Grotesque',-apple-system,Blink
 <p class="eyebrow">FLOTECH CHRISTMAS 2026 · GARDENS BY THE BAY</p>
 <h1>Flower Dome Bingo</h1>
 <label class="name">YOUR NAME<input id="name" type="text" autocomplete="name" placeholder="Type your name"></label>
+<div class="cardtag"><span class="cardno">Card <b id="cardNo">00</b></span><span class="cardnote">Remember your card number! If you lose your progress, type it in below to get the same card back.</span></div>
+<details class="restore" id="restore"><summary>Lost your progress? Enter your card number</summary><div class="restorerow"><input id="restoreIn" type="number" inputmode="numeric" min="1" max="55" placeholder="1 to 55" aria-label="Card number"><button type="button" id="restoreGo">Load card</button></div><p class="restoremsg" id="restoreMsg"></p></details>
 <div class="stats">
 <div class="stat"><b id="sqCount">0/24</b><span>squares done</span></div>
 <div class="stat"><b id="lineCount">0</b><span>lines (need 3)</span></div>
@@ -180,7 +196,7 @@ h1,.banner h2,.banner .who{font-family:'Bricolage Grotesque',-apple-system,Blink
 <h2>BINGO! 3 lines</h2>
 <div class="who" id="bWho"></div>
 <p id="bTime"></p>
-<p><strong>Send your card to the organiser, or show this screen to a facilitator.</strong></p>
+<p><strong>Tap Share my card and send it to the company's WhatsApp group chat!</strong></p>
 <button class="share" type="button" data-share><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share my card</button>
 </div>
 <button class="share" type="button" data-share id="shareMain"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share my card</button>
@@ -191,7 +207,7 @@ h1,.banner h2,.banner .who{font-family:'Bricolage Grotesque',-apple-system,Blink
 <ul>
 <li>Tap a square to read the task, then tap the <strong>dotted box</strong> to snap or pick your proof. The square ticks off.</li>
 <li>Get 3 lines (across, down or diagonal). The FREE square counts.</li>
-<li>First 10 people to complete 3 lines win! When you're done, tap <strong>Share my card</strong> and send it to the organiser.</li>
+<li>First 10 people to complete 3 lines win! When you're done, tap <strong>Share my card</strong> and send it to the company's WhatsApp group chat!</li>
 <li>Your progress and photos save on this phone only. Don't clear your browser data.</li>
 </ul>
 </div>
@@ -210,12 +226,14 @@ h1,.banner h2,.banner .who{font-family:'Bricolage Grotesque',-apple-system,Blink
 <div id="dBody"></div>
 <img class="photo" id="dPhoto" alt="" hidden>
 <div class="slots" id="dSlots" hidden></div>
+<div class="pickrow" id="pickRow" hidden><p class="pickq" id="pickQ">Add your photo</p><div class="pickbtns"><button type="button" class="primary" id="pickCam"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>Take photo</button><button type="button" class="ghost" id="pickLib"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Choose photo</button></div></div>
 <div class="textbox" id="dText" hidden><label for="dTextIn" id="dTextLab"></label><input id="dTextIn" type="text" autocomplete="off" maxlength="60"><p class="texthint" id="dTextHint"></p></div>
 <div class="numbox" id="dNum" hidden><div class="diag" id="dNumDiag"></div><label for="dNumIn" id="dNumQ"></label><div class="numrow"><button type="button" class="step" id="dMinus" aria-label="One less">−</button><input id="dNumIn" type="number" inputmode="numeric" min="1" max="999" placeholder="0"><button type="button" class="step" id="dPlus" aria-label="One more">+</button></div><p class="numerr" id="dNumErr" hidden>Enter a number first.</p><button type="button" class="primary numsave" id="dNumSave">Save my count</button></div>
 <p class="busy" id="dBusy" hidden>Saving photo…</p>
 <div class="btns"><button class="ghost" id="dClose" type="button">Close</button><button class="primary" id="dAdd" type="button">Add photo</button></div>
 <button class="link" id="dRemove" type="button" hidden>Remove photo and untick</button>
 <input id="file" type="file" accept="image/*" hidden>
+<input id="fileCam" type="file" accept="image/*" capture="environment" hidden>
 </div>
 </div>
 <div class="face back"><svg width="120" height="150" viewBox="0 0 210 250" aria-hidden="true" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="5" stroke-linejoin="round"><path d="M105 24L60 92H82L40 150H66L22 214H188L144 150H170L128 92H150Z"/><path d="M93 214V240H117V214"/><path d="M105 6l4.5 10 11 .9-8.4 7.2 2.6 10.8L105 29l-9.7 5.9 2.6-10.8-8.4-7.2 11-.9z" fill="#fff" fill-opacity=".85" stroke="none"/></svg></div>
@@ -225,13 +243,38 @@ h1,.banner h2,.banner .who{font-family:'Bricolage Grotesque',-apple-system,Blink
 var TASKS=[{"c": "Y", "t": "Colour Code", "d": ["Snap a scene with only red, green & gold/yellow/orange in it."]}, {"c": "R", "t": "Name Bloom", "d": ["Take a picture of a flower starting with a letter from each of your names."]}, {"c": "G", "t": "Star Fingers", "d": ["Shoot bottom-up, everyone's fingers make a star. Everyone's faces in!"], "svg": "<svg aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 120 72\" width=\"100%\" height=\"56\" fill=\"none\" stroke=\"#1D5B3C\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" overflow=\"hidden\">\n<ellipse cx=\"60\" cy=\"37\" rx=\"58\" ry=\"34\" fill=\"#E6F1F6\" stroke=\"none\"></ellipse>\n<circle cx=\"85.4\" cy=\"15.2\" r=\"5\" fill=\"#FFFFFF\"></circle><path d=\"M83.4 15.7h0.1M87.4 15.7h0.1\" stroke-width=\"2\"></path>\n<circle cx=\"101.1\" cy=\"45.3\" r=\"5\" fill=\"#FFFFFF\"></circle><path d=\"M99.1 45.8h0.1M103.1 45.8h0.1\" stroke-width=\"2\"></path>\n<circle cx=\"60.0\" cy=\"64.0\" r=\"5\" fill=\"#FFFFFF\"></circle><path d=\"M58.0 64.5h0.1M62.0 64.5h0.1\" stroke-width=\"2\"></path>\n<circle cx=\"18.9\" cy=\"45.3\" r=\"5\" fill=\"#FFFFFF\"></circle><path d=\"M16.9 45.8h0.1M20.9 45.8h0.1\" stroke-width=\"2\"></path>\n<circle cx=\"34.6\" cy=\"15.2\" r=\"5\" fill=\"#FFFFFF\"></circle><path d=\"M32.6 15.7h0.1M36.6 15.7h0.1\" stroke-width=\"2\"></path>\n<path d=\"M60.0 4.0L60.0 18.0\" stroke-width=\"3\"></path>\n<path d=\"M55.3 30.5L60.0 18.0L64.7 30.5\" stroke=\"#C08A1E\" stroke-width=\"2.4\"></path>\n<circle cx=\"60.0\" cy=\"18.0\" r=\"3\" fill=\"#F6DCCB\"></circle>\n<path d=\"M107.1 26.8L78.1 31.1\" stroke-width=\"3\"></path>\n<path d=\"M64.7 30.5L78.1 31.1L67.6 39.5\" stroke=\"#C08A1E\" stroke-width=\"2.4\"></path>\n<circle cx=\"78.1\" cy=\"31.1\" r=\"3\" fill=\"#F6DCCB\"></circle>\n<path d=\"M89.1 63.7L71.2 52.4\" stroke-width=\"3\"></path>\n<path d=\"M67.6 39.5L71.2 52.4L60.0 45.0\" stroke=\"#C08A1E\" stroke-width=\"2.4\"></path>\n<circle cx=\"71.2\" cy=\"52.4\" r=\"3\" fill=\"#F6DCCB\"></circle>\n<path d=\"M30.9 63.7L48.8 52.4\" stroke-width=\"3\"></path>\n<path d=\"M60.0 45.0L48.8 52.4L52.4 39.5\" stroke=\"#C08A1E\" stroke-width=\"2.4\"></path>\n<circle cx=\"48.8\" cy=\"52.4\" r=\"3\" fill=\"#F6DCCB\"></circle>\n<path d=\"M12.9 26.8L41.9 31.1\" stroke-width=\"3\"></path>\n<path d=\"M52.4 39.5L41.9 31.1L55.3 30.5\" stroke=\"#C08A1E\" stroke-width=\"2.4\"></path>\n<circle cx=\"41.9\" cy=\"31.1\" r=\"3\" fill=\"#F6DCCB\"></circle>\n</svg>"}, {"c": "G", "t": "Human Christmas Tree", "d": ["Strike this pose! Tallest person is the star."], "svg": "<svg aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 120 72\" width=\"100%\" height=\"72\" fill=\"none\" stroke=\"#1D5B3C\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<polygon points=\"60,4 4,70 116,70\" stroke=\"#7FAA8A\" stroke-width=\"1.3\" stroke-dasharray=\"3 3\"></polygon>\n<polygon points=\"60,1 61.8,5 66,5.2 62.7,7.8 63.9,12 60,9.6 56.1,12 57.3,7.8 54,5.2 58.2,5\" fill=\"#C08A1E\" stroke=\"none\"></polygon>\n<circle cx=\"60\" cy=\"20\" r=\"4.5\"></circle><path d=\"M60 24.5V48M60 48L55 69M60 48L65 69M60 31L50 42M60 31L70 42\"></path>\n<circle cx=\"42\" cy=\"34\" r=\"4.5\"></circle><path d=\"M42 38.5V55M42 55L38 69M42 55L46 69M42 43L32 52M42 43L50 50\"></path>\n<circle cx=\"78\" cy=\"34\" r=\"4.5\"></circle><path d=\"M78 38.5V55M78 55L74 69M78 55L82 69M78 43L88 52M78 43L70 50\"></path>\n<circle cx=\"22\" cy=\"48\" r=\"4.5\"></circle><path d=\"M22 52.5V61M22 61L18 69M22 61L26 69M22 55L10 63M22 55L30 60\"></path>\n<circle cx=\"98\" cy=\"48\" r=\"4.5\"></circle><path d=\"M98 52.5V61M98 61L94 69M98 61L102 69M98 55L110 63M98 55L90 60\"></path>\n</svg>"}, {"c": "Y", "t": "Umbrella Boy", "d": ["Take a picture of the boy with an umbrella."]}, {"c": "G", "t": "Flower Faces", "d": ["Replicate this pose! Chin in your hands, everyone be a flower."], "svg": "<svg aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 120 72\" width=\"100%\" height=\"72\" fill=\"none\" stroke=\"#1D5B3C\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" overflow=\"hidden\">\n<path d=\"M47.25 80V30.75Q47.25 22.5 60 22.5Q72.75 22.5 72.75 30.75V80\" fill=\"#FFFFFF\"></path><path d=\"M57.75 16.5V22.5M62.25 16.5V22.5\" stroke-width=\"1.6\"></path><circle cx=\"60\" cy=\"10\" r=\"7.5\" fill=\"#FFFFFF\"></circle><circle cx=\"57.15\" cy=\"8.725\" r=\"0.8999999999999999\" fill=\"#1D5B3C\" stroke=\"none\"></circle><circle cx=\"62.85\" cy=\"8.725\" r=\"0.8999999999999999\" fill=\"#1D5B3C\" stroke=\"none\"></circle><path d=\"M57.75 12.475Q60 14.35 62.25 12.475\" stroke-width=\"1.16\"></path><path d=\"M51.0 32.25L59 20.5\" stroke-width=\"2\"></path><path d=\"M59 20.5Q50.625 19.5 50.625 7.0\" stroke-width=\"2\"></path><path d=\"M69.0 32.25L61 20.5\" stroke-width=\"2\"></path><path d=\"M61 20.5Q69.375 19.5 69.375 7.0\" stroke-width=\"2\"></path><path d=\"M12.25 80V47.75Q12.25 39.5 25 39.5Q37.75 39.5 37.75 47.75V80\" fill=\"#FFFFFF\"></path><path d=\"M22.75 33.5V39.5M27.25 33.5V39.5\" stroke-width=\"1.6\"></path><circle cx=\"25\" cy=\"27\" r=\"7.5\" fill=\"#FFFFFF\"></circle><circle cx=\"22.15\" cy=\"25.725\" r=\"0.8999999999999999\" fill=\"#1D5B3C\" stroke=\"none\"></circle><circle cx=\"27.85\" cy=\"25.725\" r=\"0.8999999999999999\" fill=\"#1D5B3C\" stroke=\"none\"></circle><path d=\"M22.75 29.475Q25 31.35 27.25 29.475\" stroke-width=\"1.16\"></path><path d=\"M16.0 49.25L24 37.5\" stroke-width=\"2\"></path><path d=\"M24 37.5Q15.625 36.5 15.625 24.0\" stroke-width=\"2\"></path><path d=\"M34.0 49.25L26 37.5\" stroke-width=\"2\"></path><path d=\"M26 37.5Q34.375 36.5 34.375 24.0\" stroke-width=\"2\"></path><path d=\"M82.25 80V47.75Q82.25 39.5 95 39.5Q107.75 39.5 107.75 47.75V80\" fill=\"#FFFFFF\"></path><path d=\"M92.75 33.5V39.5M97.25 33.5V39.5\" stroke-width=\"1.6\"></path><circle cx=\"95\" cy=\"27\" r=\"7.5\" fill=\"#FFFFFF\"></circle><circle cx=\"92.15\" cy=\"25.725\" r=\"0.8999999999999999\" fill=\"#1D5B3C\" stroke=\"none\"></circle><circle cx=\"97.85\" cy=\"25.725\" r=\"0.8999999999999999\" fill=\"#1D5B3C\" stroke=\"none\"></circle><path d=\"M92.75 29.475Q95 31.35 97.25 29.475\" stroke-width=\"1.16\"></path><path d=\"M86.0 49.25L94 37.5\" stroke-width=\"2\"></path><path d=\"M94 37.5Q85.625 36.5 85.625 24.0\" stroke-width=\"2\"></path><path d=\"M104.0 49.25L96 37.5\" stroke-width=\"2\"></path><path d=\"M96 37.5Q104.375 36.5 104.375 24.0\" stroke-width=\"2\"></path><path d=\"M47.25 80V64.75Q47.25 56.5 60 56.5Q72.75 56.5 72.75 64.75V80\" fill=\"#FFFFFF\"></path><path d=\"M57.75 50.5V56.5M62.25 50.5V56.5\" stroke-width=\"1.6\"></path><circle cx=\"60\" cy=\"44\" r=\"7.5\" fill=\"#FFFFFF\"></circle><circle cx=\"57.15\" cy=\"42.725\" r=\"0.8999999999999999\" fill=\"#1D5B3C\" stroke=\"none\"></circle><circle cx=\"62.85\" cy=\"42.725\" r=\"0.8999999999999999\" fill=\"#1D5B3C\" stroke=\"none\"></circle><path d=\"M57.75 46.475Q60 48.35 62.25 46.475\" stroke-width=\"1.16\"></path><path d=\"M51.0 66.25L59 54.5\" stroke-width=\"2\"></path><path d=\"M59 54.5Q50.625 53.5 50.625 41.0\" stroke-width=\"2\"></path><path d=\"M69.0 66.25L61 54.5\" stroke-width=\"2\"></path><path d=\"M61 54.5Q69.375 53.5 69.375 41.0\" stroke-width=\"2\"></path>\n</svg>"}, {"c": "Y", "t": "Alien Plant", "d": ["Snap a picture of a Tree Grape", "Hint: At the Succulent Garden"]}, {"c": "Y", "t": "Santa's Wolves", "d": ["Take a picture of Santa with 2 wolves."]}, {"c": "R", "t": "Wonderland Wefie", "d": ["Take a wefie (all of you in one selfie!) with any character from Alice in Wonderland."]}, {"c": "Y", "t": "Tiniest Bloom", "d": ["Take a picture of a flower that's smaller than your fingernail. Show the picture with your finger as comparison!"]}, {"c": "R", "t": "Colour Match", "d": ["Take a photo of each other with something the same colour as what you're wearing."]}, {"c": "Y", "t": "Light-Up A's", "d": ["Count how many of these glowing gold A lights you can find!", "Tip: too crowded? Find a higher vantage point."], "svg": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"46\" height=\"38\" viewBox=\"-2 -2 43 36\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"flex-shrink: 0\">\n<path d=\"M8 27.9C7.6 26.6 7.3 25.2 7 23.9C4.1 23.4 3.8 23.4 1 23.9C0.3 27.5 0.5 28.4 2 31.9C3.9 31.9 6.1 32.1 8 31.9C14.9 31 16 24.9 16.7 18.9C16.9 17.6 16.4 16.2 16.9 14.9C17.3 14.1 18.5 13.7 18.9 13C19.2 12.4 18.8 11.6 18.9 11C19.6 6.5 20.9 4.9 20.9 0C22.2 6.6 27 22.2 30.4 27.7C31.5 29.5 33.3 30.5 34.9 31.9C35.4 31.6 36.3 32.1 36.9 31.9C37.7 31.6 38.5 30.7 38.9 29.9C39.4 28.5 38.9 25.4 38.9 23.9C36.7 23 35.1 22.5 32.9 21.9C32.9 22.6 32.9 23.3 32.9 23.9M9 14C12.7 14.9 17.1 17.8 21 17.5C23.6 17.3 29.2 14.9 31.9 14\" stroke=\"#C08A1E\" stroke-width=\"1.3\"></path>\n<path d=\"M8 27.9C7.6 26.6 7.3 25.2 7 23.9C4.1 23.4 3.8 23.4 1 23.9C0.3 27.5 0.5 28.4 2 31.9C3.9 31.9 6.1 32.1 8 31.9C14.9 31 16 24.9 16.7 18.9C16.9 17.6 16.4 16.2 16.9 14.9C17.3 14.1 18.5 13.7 18.9 13C19.2 12.4 18.8 11.6 18.9 11C19.6 6.5 20.9 4.9 20.9 0C22.2 6.6 27 22.2 30.4 27.7C31.5 29.5 33.3 30.5 34.9 31.9C35.4 31.6 36.3 32.1 36.9 31.9C37.7 31.6 38.5 30.7 38.9 29.9C39.4 28.5 38.9 25.4 38.9 23.9C36.7 23 35.1 22.5 32.9 21.9C32.9 22.6 32.9 23.3 32.9 23.9M9 14C12.7 14.9 17.1 17.8 21 17.5C23.6 17.3 29.2 14.9 31.9 14\" stroke=\"#F0B429\" stroke-width=\"2.8\" stroke-dasharray=\"0 3.2\"></path>\n</svg>"}, {"c": "F", "t": "FREE", "d": ["Merry Christmas!"]}, {"c": "Y", "t": "Fading Away", "d": ["Take a picture of a sculpture of 3 people fading away."]}, {"c": "Y", "t": "Stone Plant", "d": ["Take a picture of a stone plant.", "Hint: At the Succulent Garden!"]}, {"c": "Y", "t": "Glitter Red", "d": ["Find the flower called ‘Primero Glitter Red’ and take a picture of it with its sign."]}, {"c": "Y", "t": "Big Bloom", "d": ["Find a flower bigger than your hand. Snap it with your hand beside it to compare!"]}, {"c": "G", "t": "Spell It Out", "d": ["Strike this pose! One letter each to spell MERRY.", "Extra people? Share a letter."], "svg": "<svg aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 120 72\" width=\"100%\" height=\"72\" fill=\"none\" stroke=\"#1D5B3C\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<circle cx=\"12\" cy=\"10\" r=\"3.6\"></circle><path d=\"M12 14V36M12 36L8 52M12 36L16 52M12 24L4 10L4 30M12 24L20 10L20 30\"></path>\n<circle cx=\"36\" cy=\"10\" r=\"3.6\"></circle><path d=\"M36 14V36M36 36L32 52M36 36L40 52M36 20H46M36 28H46\"></path>\n<circle cx=\"60\" cy=\"10\" r=\"3.6\"></circle><path d=\"M60 14V36M60 36L56 52M60 36L68 52M60 19Q72 22 60 29\"></path>\n<circle cx=\"84\" cy=\"10\" r=\"3.6\"></circle><path d=\"M84 14V36M84 36L80 52M84 36L92 52M84 19Q96 22 84 29\"></path>\n<circle cx=\"108\" cy=\"16\" r=\"3.6\"></circle><path d=\"M108 20V36M108 36L104 52M108 36L112 52M108 22L100 6M108 22L116 6\"></path>\n<g stroke=\"none\" fill=\"#A3201B\" font-family=\"Bricolage Grotesque, sans-serif\" font-weight=\"800\" font-size=\"13\" text-anchor=\"middle\">\n<text x=\"12\" y=\"68\">M</text><text x=\"36\" y=\"68\">E</text><text x=\"60\" y=\"68\">R</text><text x=\"84\" y=\"68\">R</text><text x=\"108\" y=\"68\">Y</text>\n</g>\n</svg>"}, {"c": "Y", "t": "Wooden Sloth", "d": ["Find a wooden sloth."]}, {"c": "R", "t": "Three Clocks", "d": ["Find 3 clocks placed together with different times. Pose together, arms as the clock hands!", "Too crowded? Snap your pose away from the clocks."]}, {"c": "Y", "t": "Tri-coloured", "d": ["Take a picture of a flower with atleast 3 different colours!"]}, {"c": "G", "t": "Jump Shot", "d": ["Strike this pose! Everyone mid-air in one shot."], "svg": "<svg aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 120 72\" width=\"100%\" height=\"72\" fill=\"none\" stroke=\"#1D5B3C\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<path d=\"M6 69H114\" stroke=\"#7FAA8A\" stroke-width=\"1.3\" stroke-dasharray=\"3 3\"></path>\n<g fill=\"#9DC0A6\" stroke=\"none\"><ellipse cx=\"21\" cy=\"66\" rx=\"7\" ry=\"1.6\"></ellipse><ellipse cx=\"47\" cy=\"66\" rx=\"7\" ry=\"1.6\"></ellipse><ellipse cx=\"73\" cy=\"66\" rx=\"7\" ry=\"1.6\"></ellipse><ellipse cx=\"99\" cy=\"66\" rx=\"7\" ry=\"1.6\"></ellipse></g>\n<circle cx=\"21\" cy=\"12\" r=\"4\"></circle><path d=\"M21 16V34M21 21L13 7M21 21L29 7M21 34L15 40L18 47M21 34L27 40L30 46\"></path>\n<circle cx=\"47\" cy=\"8\" r=\"4\"></circle><path d=\"M47 12V30M47 17L39 3M47 17L55 3M47 30L41 36L44 43M47 30L53 36L56 42\"></path>\n<circle cx=\"73\" cy=\"12\" r=\"4\"></circle><path d=\"M73 16V34M73 21L65 7M73 21L81 7M73 34L67 40L70 47M73 34L79 40L82 46\"></path>\n<circle cx=\"99\" cy=\"8\" r=\"4\"></circle><path d=\"M99 12V30M99 17L91 3M99 17L107 3M99 30L93 36L96 43M99 30L105 36L108 42\"></path>\n</svg>"}, {"c": "Y", "t": "Owl Hunt", "d": ["Take 2 pictures: one wooden owls and a snowy owl."]}, {"c": "R", "t": "Ornament Selfie", "d": ["Snap the reflection of both of you in a Christmas ornament."], "svg": "<svg aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 120 72\" width=\"100%\" height=\"64\" fill=\"none\" stroke=\"#1D5B3C\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<path d=\"M4 6Q60 1 116 6\" stroke-width=\"2\"></path>\n<path d=\"M16 5L12 12M28 4L25 11M40 3.5L38 10M80 3.5L82 10M92 4L95 11M104 5L108 12\" stroke=\"#3F8A55\" stroke-width=\"1.6\"></path>\n<path d=\"M60 3.5V10\" stroke=\"#C08A1E\" stroke-width=\"1.5\"></path>\n<rect x=\"55.5\" y=\"10\" width=\"9\" height=\"5\" rx=\"1\" fill=\"#C08A1E\" stroke=\"none\"></rect>\n<circle cx=\"60\" cy=\"42\" r=\"27\" fill=\"#FFFFFF\" stroke=\"#C08A1E\" stroke-width=\"2.4\"></circle>\n<path d=\"M41 33Q44 24 52 20\" stroke=\"#E2B34A\" stroke-width=\"2\"></path>\n<circle cx=\"50\" cy=\"45\" r=\"5\"></circle><path d=\"M40 63Q50 51 60 62\"></path>\n<circle cx=\"70\" cy=\"45\" r=\"5\"></circle><path d=\"M60 62Q70 51 80 63\"></path>\n<rect x=\"56.5\" y=\"27\" width=\"7\" height=\"11\" rx=\"1.5\" fill=\"#1D5B3C\" stroke=\"none\"></rect>\n<path d=\"M66 54L62 38\" stroke-width=\"2\"></path>\n</svg>"}, {"c": "Y", "t": "Percy or Thomas the train Close-Up", "d": ["Take a zoomed-in photo of the face of Percy or Thomas the train."]}];
 var SHORT={"Percy or Thomas the train Close-Up":"Percy or Thomas"};
 var TAG={W:["SOLO","#4A4A4A"],R:["2–3 PEOPLE","#9A1F18"],G:["TEAM OF 4–6","#1D5B3C"],Y:["FIND IT!","#855A0C"]};
-var KEY="flowerDomeBingo2026";
+var KEY="flowerDomeBingo2026v2";
 var PAL={R:{paper:"#F8DED6",ink:"#8E2219",edge:"#C8483A"},G:{paper:"#DCEBDC",ink:"#1D5B3C",edge:"#3F8A55"},Y:{paper:"#F7E9C4",ink:"#7A520B",edge:"#C08A1E"}};
 var GRAIN='url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .48  0 0 0 0 .38  0 0 0 .38 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>')+'")';
 var REDUCE=false;try{REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}
-var state={name:"",done:{},winAt:null,counts:{},texts:{}};
-try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==="object"){state.name=p.name||"";state.done=p.done||{};state.winAt=p.winAt||null;state.counts=p.counts||{};state.texts=p.texts||{};}}}catch(e){}
+var state={name:"",done:{},winAt:null,counts:{},texts:{},card:0};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==="object"){state.name=p.name||"";state.done=p.done||{};state.winAt=p.winAt||null;state.counts=p.counts||{};state.texts=p.texts||{};state.card=p.card||0;}}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+// ---- per-person shuffled card ----
+var BASE=TASKS.slice();
+function rng(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+var PAIRS=(function(){
+  var perms=[],out=[];
+  (function gen(a,used){if(a.length===5){var S=a.map(function(c,r){return r*5+c;});if(S.indexOf(12)>=0)return;if(!a.some(function(c,r){return c===r;})||!a.some(function(c,r){return c===4-r;}))return;perms.push(S);return;}for(var c=0;c<5;c++)if(!used[c]){used[c]=1;gen(a.concat([c]),used);used[c]=0;}})([],{});
+  var D1=[0,6,18,24],D2=[4,8,16,20];
+  perms.forEach(function(R){perms.forEach(function(G){
+    if(R.some(function(x){return G.indexOf(x)>=0;}))return;
+    var ok=[D1,D2].every(function(D){return D.some(function(x){return R.indexOf(x)<0&&G.indexOf(x)<0;});});
+    if(ok)out.push([R,G]);});});
+  return out;})();
+function layoutFor(n){
+  var r=rng(n*2654435761+12345),pick=PAIRS[Math.floor(r()*PAIRS.length)];
+  function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  var by={R:[],G:[],Y:[],F:[]};BASE.forEach(function(t){(by[t.c]||by.Y).push(t);});
+  var rt=shuf(by.R),gt=shuf(by.G),yt=shuf(by.Y),out=new Array(25);
+  pick[0].forEach(function(x){out[x]=rt.pop();});pick[1].forEach(function(x){out[x]=gt.pop();});out[12]=by.F[0];
+  for(var i=0;i<25;i++)if(!out[i])out[i]=yt.pop();
+  return out;
+}
+function newCardNo(){var n=0;try{var a=new Uint32Array(1);crypto.getRandomValues(a);n=a[0]%55+1;}catch(e){n=Math.floor(Math.random()*55)+1;}return n;}
+if(!(state.card>=1&&state.card<=55)){state.card=newCardNo();save();}
+TASKS=layoutFor(state.card);
+function pad3(n){return ("0"+n).slice(-2);}
 var LINES=[];
 for(var r=0;r<5;r++){var a=[];for(var c=0;c<5;c++)a.push(r*5+c);LINES.push(a);}
 for(var c2=0;c2<5;c2++){var b=[];for(var r2=0;r2<5;r2++)b.push(r2*5+c2);LINES.push(b);}
@@ -309,6 +352,7 @@ function fromTile(i){
 function openTask(i){
   if(busyAnim)return;
   if(typeof disarmRemove==="function")disarmRemove();
+  if(typeof hidePicker==="function")hidePicker();
   cur=i;var t=TASKS[i],pal=PAL[t.c]||PAL.Y;
   var st=dlg.style;st.setProperty("--paper",pal.paper);st.setProperty("--ink",pal.ink);st.setProperty("--edge",pal.edge);st.setProperty("--grain",GRAIN);
   var tag=TAG[t.c]||["",""];
@@ -380,7 +424,7 @@ function refreshDlg(){
       if(ph)any=true;
       b.innerHTML=(ph?'<img class="slotimg" alt="" src="'+ph+'">':x.icon)+'<span class="cap">'+esc(x.label)+'</span><small>'+(ph?"":x.hint)+'</small>';
       b.setAttribute("aria-label",x.label+(ph?" photo added. Tap to change":" photo. Tap to add"));
-      b.addEventListener("click",function(){curSlot=x.k;fileEl.value="";fileEl.click();});
+      b.addEventListener("click",function(){curSlot=x.k;showPicker(sl.length>1?x.label:"your photo");});
       box.appendChild(b);
     });
     if(cur>=0&&hasText(cur)&&state.texts[cur])any=true;
@@ -395,10 +439,14 @@ function refreshDlg(){
   add.textContent=ph?"Change photo":"Add photo";
   document.getElementById("dRemove").hidden=!state.done[cur];
 }
-var fileEl=document.getElementById("file");
+var fileEl=document.getElementById("file"),camEl=document.getElementById("fileCam"),pickRow=document.getElementById("pickRow");
+function showPicker(what){document.getElementById("pickQ").textContent="Add "+(what==="your photo"?what:what+" photo");pickRow.hidden=false;try{pickRow.scrollIntoView({block:"nearest",behavior:REDUCE?"auto":"smooth"});}catch(e){pickRow.scrollIntoView(false);}}
+function hidePicker(){pickRow.hidden=true;}
+document.getElementById("pickCam").addEventListener("click",function(){camEl.value="";camEl.click();});
+document.getElementById("pickLib").addEventListener("click",function(){fileEl.value="";fileEl.click();});
 document.getElementById("dAdd").addEventListener("click",function(){curSlot=null;fileEl.value="";fileEl.click();});
-fileEl.addEventListener("change",function(){
-  var f=fileEl.files&&fileEl.files[0];if(!f||cur<0)return;
+function onPicked(el){
+  var f=el.files&&el.files[0];if(!f||cur<0)return;hidePicker();
   var busy=document.getElementById("dBusy");busy.hidden=false;busy.textContent="Saving photo…";
   var url=URL.createObjectURL(f),im=new Image();
   im.onload=function(){
@@ -411,7 +459,9 @@ fileEl.addEventListener("change",function(){
   };
   im.onerror=function(){busy.textContent="That file couldn't be opened. Try another photo.";URL.revokeObjectURL(url);};
   im.src=url;
-});
+}
+fileEl.addEventListener("change",function(){onPicked(fileEl);});
+camEl.addEventListener("change",function(){onPicked(camEl);});
 document.getElementById("dTextIn").addEventListener("input",function(e){if(cur<0||!hasText(cur))return;state.texts[cur]=e.target.value;recomputeDone(cur);save();render();refreshDlg();});
 var numIn=document.getElementById("dNumIn");
 function stepNum(d){var v=parseInt(numIn.value,10)||0;v=Math.max(0,Math.min(999,v+d));numIn.value=v||"";document.getElementById("dNumErr").hidden=true;}
@@ -473,7 +523,7 @@ function buildSummary(){
     var cv=document.createElement("canvas");cv.width=W;cv.height=H;var ctx=cv.getContext("2d");
     ctx.fillStyle="#FBF8F1";ctx.fillRect(0,0,W,H);
     ctx.fillStyle="#A3201B";ctx.font="700 24px "+F;ctx.fillText("FLOWER DOME BINGO · FLOTECH CHRISTMAS 2026",P,P+22);
-    ctx.fillStyle="#1D5B3C";ctx.font="800 64px "+F;ctx.fillText(state.name||"(no name)",P,P+100);
+    ctx.fillStyle="#1D5B3C";ctx.font="800 64px "+F;ctx.fillText(state.name||"(no name)",P,P+100);ctx.fillStyle="#7A520B";ctx.font="800 30px "+F;ctx.textAlign="right";ctx.fillText("Card "+pad3(state.card),W-P,P+22);ctx.textAlign="left";
     ctx.fillStyle="#333";ctx.font="600 30px "+F;
     var when=state.winAt?"3 lines at "+new Date(state.winAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):"Not at 3 lines yet";
     ctx.fillText(full.length+" line"+(full.length===1?"":"s")+" · "+n+"/24 squares · "+when,P,P+150);
@@ -506,15 +556,24 @@ function shareCard(btn){
   var note=document.getElementById("shareNote"),label=btn.innerHTML;
   btn.disabled=true;btn.textContent="Preparing…";
   buildSummary().then(function(blob){
-    var who=safe(state.name),files=[new File([blob],"Bingo card - "+who+".jpg",{type:"image/jpeg"})];
+    var who=safe(state.name),files=[new File([blob],"Bingo card "+pad3(state.card)+" - "+who+".jpg",{type:"image/jpeg"})];
     var text=(state.name||"Someone")+"'s Flower Dome Bingo card";
     function tryShare(fs){return navigator.share({files:fs,title:"Flower Dome Bingo",text:text});}
     if(navigator.canShare&&navigator.share&&navigator.canShare({files:files})){return tryShare(files).catch(function(){});}
     var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=files[0].name;document.body.appendChild(a);a.click();a.remove();
-    if(note)note.textContent="Your card picture was saved. Send it to the organiser on WhatsApp.";
+    if(note)note.textContent="Your card picture was saved. Send it to the company's WhatsApp group chat!";
   }).catch(function(){if(note)note.textContent="Couldn't share. Take a screenshot of this page instead.";}).then(function(){btn.disabled=false;btn.innerHTML=label;});
 }
 Array.prototype.forEach.call(document.querySelectorAll("[data-share]"),function(b){b.addEventListener("click",function(){shareCard(b);});});
+document.getElementById("cardNo").textContent=pad3(state.card);
+document.getElementById("restoreGo").addEventListener("click",function(){
+  var v=parseInt(document.getElementById("restoreIn").value,10),msg=document.getElementById("restoreMsg");
+  if(!(v>=1&&v<=55)){msg.textContent="Card numbers go from 1 to 55.";return;}
+  if(v===state.card){msg.textContent="That's already your card.";return;}
+  var any=Object.keys(state.done).length||Object.keys(state.counts).length;
+  if(any){msg.textContent="You've already started this card. Tap Start over first if you really want to switch.";return;}
+  state.card=v;save();location.reload();
+});
 render();
 </script>
 </body>
